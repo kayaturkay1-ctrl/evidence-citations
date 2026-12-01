@@ -1,4 +1,4 @@
-"""Redraw the four README figures. Requires Python and Pillow; run from any directory.
+"""Redraw the README figures. Requires Python and Pillow; run from any directory.
 
 The two case diagrams are original redraws. No source-page image is embedded.
 The SEE fragment and span endpoints are the horizontal vector marks in the
@@ -87,6 +87,85 @@ def indonesia():
     p.save("which-158")
 
 
+# Horizontal extents of the retained ink in the SEE example at nominal placement.
+SEE_BODY = ((549.7, 579.4, 650.5, 685.1), (559.6, 579.4, 660.4, 685.1),
+            (564.5, 589.3, 660.4, 685.1), (549.7, 589.3, 650.5, 685.1))
+
+
+def architecture():
+    p = Plate(756, PAPER)
+    p.text(43, 36, "FINTABNET   /   SEE 2012   /   LOCAL LOOKUP", 17, "mono", GREEN)
+    p.text(40, 88, "How the verifier finds one cell", 48, "serif")
+
+    # Page-coordinate widths use one scale. Vertical spacing and text are schematic.
+    p.box(40, 146, 532, 477, "#ffffff", HAIR, radius=12)
+    p.text(63, 180, "Printed table", 26, "bold")
+    p.text(63, 216, "Word positions on the PDF page", 20, color=SOFT)
+
+    def x(v):
+        return 250 + (v - 549.7) * 1.72
+
+    a, b, c, d = (x(v) for v in SEE_BODY[-1])
+    left, right = (a + b) / 2, (c + d) / 2
+    p.box(a, 243, b, 422, "#e1efd5")
+    p.box(c, 243, d, 422, "#edf0ed")
+    p.line(a, 243, a, 422, "#8fae84")
+    p.line(b, 243, b, 422, "#8fae84")
+    for middle, label, colour in ((left, "2012", GREEN), (right, "2011", SOFT)):
+        p.text(middle, 260, label, 23, "bold", colour, "mm")
+    p.line(63, 283, 507, 283)
+    p.text(63, 322, "Peer rows", 20, color=SOFT)
+    for y, (lo, hi, lo2, hi2) in zip((303, 325, 347), SEE_BODY[:3]):
+        p.box(x(lo), y-3, x(hi), y+3, GREEN, radius=2)
+        p.box(x(lo2), y-3, x(hi2), y+3, "#77857e", radius=2)
+    p.text((b+c)/2, 317, "gutter", 17, "mono", SOFT, "mm")
+    p.line(b+6, 335, c-6, 335, "#91a198")
+    for edge in (b+6, c-6):
+        p.line(edge, 331, edge, 339, "#91a198")
+    p.line(63, 369, 507, 369)
+    p.text(63, 397, "Total", 24, "bold")
+    p.text(left, 397, "$4.6", 27, "bold", GREEN, "mm")
+    p.text(right, 397, "$9.8", 26, "serif", INK, "mm")
+    p.text(63, 451, "Shading shows the inferred column spans.", 20, color=SOFT)
+
+    def arrow_right(x0, x1, y):
+        p.line(x0, y, x1, y, GREEN, 2)
+        p.line(x1-8, y-5, x1, y, GREEN, 2)
+        p.line(x1-8, y+5, x1, y, GREEN, 2)
+
+    def arrow_down(x, y0, y1):
+        p.line(x, y0, x, y1, GREEN, 2)
+        p.line(x-5, y1-8, x, y1, GREEN, 2)
+        p.line(x+5, y1-8, x, y1, GREEN, 2)
+
+    p.box(580, 146, 999, 222, "#ffffff", HAIR, radius=10)
+    p.text(603, 170, "Locate the row", 24, "bold")
+    p.text(603, 200, "Row label + quotation select Total.", 20, color=SOFT)
+    arrow_down(790, 223, 246)
+    p.box(580, 250, 999, 361, "#ebf2e6", "#a9c2a2", radius=10)
+    p.text(603, 277, "Test the virtual column", 24, "bold", GREEN)
+    p.text(603, 309, "Project the body ink onto the x-axis.", 20, color=INK)
+    p.text(603, 336, "2012 and $4.6 meet the same span.", 20, color=INK)
+    arrow_right(533, 576, 305)
+    arrow_down(790, 362, 385)
+    p.box(580, 389, 999, 477, "#ffffff", HAIR, radius=10)
+    p.text(603, 417, "Select the printed entry", 24, "bold")
+    p.text(603, 450, "$4.6", 25, "bold", GREEN)
+    p.text(686, 451, "PDF words 359 and 360", 20, color=SOFT)
+    arrow_down(790, 478, 508)
+
+    p.box(40, 513, 999, 723, DARK, radius=12)
+    p.text(64, 551, "Compare after selection", 32, "serif", WHITE)
+    for x0, label in ((67, "Claimed amount"), (374, "Selected entry"), (712, "Verdict")):
+        p.text(x0, 596, label, 19, "body", "#c5d5c9")
+    p.line(65, 618, 971, 618, "#496055")
+    for y, claim, result, tone in ((647, "$4.6", "Approved", MINT), (690, "$9.8", "Withheld", LILAC)):
+        p.text(66, y, claim, 24, "mono", WHITE)
+        p.text(374, y, "$4.6", 24, "mono", WHITE)
+        p.text(712, y, result, 23, "bold", tone)
+    p.save("table-lookup-architecture")
+
+
 def gutter():
     p = Plate(577, PAPER)
     p.text(42, 36, "FINTABNET   /   SEE 2012   /   PAGE FILE 129", 17, "mono", GREEN)
@@ -107,9 +186,7 @@ def gutter():
     p.text(left, 225, "2012", 28, "bold", GREEN, "mm")
     p.text(right, 225, "Adjacent", 20, "body", SOFT, "mm")
     p.line(44, 252, 991, 252)
-    pairs = ((549.7,579.4,650.5,685.1), (559.6,579.4,660.4,685.1),
-             (564.5,589.3,660.4,685.1), (549.7,589.3,650.5,685.1))
-    for i, (l,r,s,t) in enumerate(pairs):
+    for i, (l,r,s,t) in enumerate(SEE_BODY):
         y = 282 + i*31
         if i < 3:
             p.text(44,y, f"Peer row {i+1}", 20, color=SOFT)
@@ -189,6 +266,7 @@ def results():
 
 if __name__ == "__main__":
     indonesia()
+    architecture()
     gutter()
     wrong_row()
     results()
