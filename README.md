@@ -6,7 +6,41 @@
 
 Both systems approved **158**. Both withheld approval when the claimed value was changed. Only one selected the cell marked by the independent XML reference. This recorded ICDAR development example is why the library keeps the **word IDs** behind a proposal: two identical verdicts can point a reader to two different places on a page.
 
-[Try it on a PDF](#try-it-on-a-pdf) · [How lookup works](#how-lookup-works) · [Results and runtime](#results-and-runtime) · [Reproduce the comparison](#reproduce-the-comparison)
+[Compare all eight methods](#eight-methods-on-the-same-claims) · [How lookup works](#how-lookup-works) · [Try it on a PDF](#try-it-on-a-pdf) · [Reproduce the comparison](#reproduce-the-comparison)
+
+## Results and runtime
+
+### Eight methods on the same claims
+
+Each panel column counts **correct claims that were both approved and traced to the reference cell**. The denominator in the heading includes every eligible plain claim, including abstentions. P1 holds out PubTables-1M articles, P2 FinTabNet issuer families and P3 PubTables-1M journals from verifier development.
+
+| Method | P1 (244) | P2 (114) | P3 (245) | False approvals (1,497 controls) | Seconds/page (P1 / P2 / P3) |
+|---|---:|---:|---:|---:|---|
+| Local word geometry | 183 | 80 | 167 | 0 | 0.73 / 0.17 / 0.70 |
+| Docling grid | 121 | 24 | 149 | 0 | 3.53 / 2.56 / 3.38 |
+| Docling + local | 187 | 80 | 168 | 0 | 3.68 / 2.58 / 3.26 |
+| PyMuPDF grid | 15 | 0 | 9 | 0 | 1.40 / 0.65 / 0.93 |
+| PyMuPDF + local | 186 | 80 | 167 | 0 | 1.49 / 0.69 / 1.77 |
+| TATR grid | 45 | 9 | 30 | 0 | 1.80 / 1.83 / 1.01 |
+| TATR + local | 186 | 80 | 167 | 0 | 2.07 / 1.87 / 1.13 |
+| Nearest-column baseline | 195 | 56 | 191 | 9 | 0.43 / 0.16 / 0.49 |
+
+The false-approval column pools the separately scored, definitely false controls across panels: 718 same-row substitutions and 779 wrong-row requests. All nine false approvals by the nearest-column baseline were same-row substitutions. This distinction matters on P1 and P3, where that baseline also has the highest audited positive count. [P1 report][p1] · [P2 report][p2] · [P3 report][p3]
+
+Times are end-to-end medians from three rounds on the study machine. Local word geometry, PyMuPDF and nearest-column lookup ran on CPU. Docling and TATR times include GPU grid production. Model initialization is excluded. [Timing data][timings]
+
+### Primary comparison: local word geometry versus the Docling grid
+
+![Cell-audited coverage on three holdouts. P1 local 183 of 244 versus Docling 121. P2 80 of 114 versus 24. P3 167 of 245 versus 149. The P3 interval crosses zero.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/3f058186a2431c371b86199ba9845896c472fbd0/docs/figures/audited-coverage.png)
+
+| Panel | Eligible claims | Local approved and audited | Docling grid approved and audited | Local minus Docling, percentage points [95% interval] |
+|---|---:|---:|---:|---|
+| P1 · PubTables-1M works | 244 | 183 | 121 | +25.4 [+16.9, +34.2] |
+| P2 · FinTabNet issuer families | 114 | 80 | 24 | +49.1 [+36.0, +62.3] |
+| P2 · same targets, all selected row words | 114 | 66 | 21 | +39.5 [+26.4, +53.1] |
+| P3 · PubTables-1M journal holdout | 245 | 167 | 149 | +7.3 [−2.5, +17.0] |
+
+The primary P2 audit can exempt designated dot leaders outside a text-tight row-label box. The sensitivity includes every selected word. On P3 the interval includes zero. [Design and panel definitions][evaluation]
 
 ## How lookup works
 
@@ -42,30 +76,6 @@ A grid supplies a reconstructed table. In the **grid-only** comparison, the veri
 
 On this correct claim from the P1 holdout, both proposals identified the right heading. The Docling-grid proposal took the row label and value from lower on the page. Its quotation could not be located for that proposal, so the verifier withheld approval. The local proposal passed all three coordinate checks and the claim was approved. Auditing proposed cells even on withheld claims makes this kind of error visible. [P1 aggregate audit][p1] · [Per-job research archive, restricted access][full]
 
-## Results and runtime
-
-The study ran eight configurations on three panels held out from verifier development. The primary comparison uses **cell-audited coverage** on eligible plain claims: count a correct claim only when it is approved and its selected words pass the coordinate audit. Divide by every eligible correct claim in the stratum, including those withheld.
-
-![Cell-audited coverage on three holdouts. P1 local 183 of 244 versus Docling 121. P2 80 of 114 versus 24. P3 167 of 245 versus 149. The P3 interval crosses zero.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/3f058186a2431c371b86199ba9845896c472fbd0/docs/figures/audited-coverage.png)
-
-<details>
-<summary>Exact counts, 95% intervals and the P2 all-word sensitivity</summary>
-
-| Panel | Eligible claims | Local approved and audited | Docling grid approved and audited | Local minus Docling, percentage points [95% interval] |
-|---|---:|---:|---:|---|
-| P1 · PubTables-1M works | 244 | 183 | 121 | +25.4 [+16.9, +34.2] |
-| P2 · FinTabNet issuer families | 114 | 80 | 24 | +49.1 [+36.0, +62.3] |
-| P2 · same targets, all selected row words | 114 | 66 | 21 | +39.5 [+26.4, +53.1] |
-| P3 · PubTables-1M journal holdout | 245 | 167 | 149 | +7.3 [−2.5, +17.0] |
-
-The primary P2 audit can exempt designated dot leaders outside a text-tight row-label box. The sensitivity includes every selected word. On P3 the interval includes zero. [Design and panel definitions][evaluation]
-
-</details>
-
-**False controls.** Across all three panels, local and Docling grid each approved **0/718** definitely false same-row requests and **0/779** definitely false wrong-row requests. The nearest-column baseline approved nine of the same-row requests. [P1][p1] · [P2][p2] · [P3][p3]
-
-**Time per page.** On P1, P2 and P3, CPU local lookup took **0.73, 0.17 and 0.70 seconds** end to end. The Docling grid took **3.53, 2.56 and 3.38 seconds** with GPU grid production included. These are medians of three rounds on the study machine, with model initialization excluded. [Timing data][timings]
-
 ## Try it on a PDF
 
 Install the library from PyPI on Python 3.10 or later:
@@ -95,7 +105,7 @@ For your own document, register the file with `CitationEngine.register_pdf`, pas
 <summary>Install this exact release from its GitHub wheel</summary>
 
 ```sh
-python -m pip install "evidence-citations[pdf] @ https://github.com/kayaturkay1-ctrl/evidence-citations/releases/download/v0.9.0.post2/evidence_citations-0.9.0.post2-py3-none-any.whl"
+python -m pip install "evidence-citations[pdf] @ https://github.com/kayaturkay1-ctrl/evidence-citations/releases/download/v0.9.0.post3/evidence_citations-0.9.0.post3-py3-none-any.whl"
 ```
 
 The experiments used Python 3.12.10 and PyMuPDF 1.26.6. [Software release][release]
@@ -120,8 +130,8 @@ Run this from the repository root. It reads the [paired outcomes by cluster][clu
 To invoke the original checks, download the wheel from the [release][release] into the checkout and install the PDF extra:
 
 ```sh
-python -B tests/test_parent_fixtures.py evidence_citations-0.9.0.post2-py3-none-any.whl
-python -B evaluation/tools/test_comparison_oracle.py --strict-verdicts --source evidence_citations-0.9.0.post2-py3-none-any.whl
+python -B tests/test_parent_fixtures.py evidence_citations-0.9.0.post3-py3-none-any.whl
+python -B evaluation/tools/test_comparison_oracle.py --strict-verdicts --source evidence_citations-0.9.0.post3-py3-none-any.whl
 python -B evaluation/tools/score_v090.py selftest
 ```
 
@@ -129,7 +139,7 @@ python -B evaluation/tools/score_v090.py selftest
 
 ## Citation and licensing
 
-This repository accompanies *Physical Cell Attribution for Numerical Claim Verification in PDF Tables*. For the library, cite [Evidence Citations 0.9.0.post2][release] ([citation metadata][cite]). For the scoring tools and study results, cite [Zenodo · 10.5281/zenodo.24731971][public].
+This repository accompanies *Physical Cell Attribution for Numerical Claim Verification in PDF Tables*. For the library, cite [Evidence Citations 0.9.0.post3][release] ([citation metadata][cite]). For the scoring tools and study results, cite [Zenodo · 10.5281/zenodo.24731971][public].
 
 The 52 Python implementation modules in the public wheel are byte-identical to those in the study engine `0.9.0`. The packaging differs. The SHA-256 digest of the study wheel is `7d02bbe6ac83f2b07458b2d5b3f994089c41c6317a1f9d6b3ce393125d5b64f7`.
 
@@ -137,18 +147,18 @@ The engine is licensed under **AGPL-3.0-only**, the evaluation tools under **Apa
 
 [public]: https://doi.org/10.5281/zenodo.24731971
 [full]: https://doi.org/10.5281/zenodo.24726819
-[release]: https://github.com/kayaturkay1-ctrl/evidence-citations/releases/tag/v0.9.0.post2
-[cite]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/CITATION.cff
-[evaluation]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/README.md
-[clusters]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/results/cluster_counts.csv
-[fixture]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/tests/test_parent_fixtures.py
-[oracle]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/tools/test_comparison_oracle.py
-[scorer]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/tools/score_v090.py
-[p1]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/results/P1.json
-[p2]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/results/P2.json
-[p3]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/results/P3.json
-[timings]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/results/timing.json
-[model]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/source/evidence_citations/_column_model.py
-[selector]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/source/evidence_citations/_row_projection.py
-[components]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/COMPONENTS.txt
-[licenses]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post2/evaluation/LICENSE.md
+[release]: https://github.com/kayaturkay1-ctrl/evidence-citations/releases/tag/v0.9.0.post3
+[cite]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/CITATION.cff
+[evaluation]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/README.md
+[clusters]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/results/cluster_counts.csv
+[fixture]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/tests/test_parent_fixtures.py
+[oracle]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/tools/test_comparison_oracle.py
+[scorer]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/tools/score_v090.py
+[p1]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/results/P1.json
+[p2]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/results/P2.json
+[p3]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/results/P3.json
+[timings]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/results/timing.json
+[model]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/source/evidence_citations/_column_model.py
+[selector]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/source/evidence_citations/_row_projection.py
+[components]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/COMPONENTS.txt
+[licenses]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post3/evaluation/LICENSE.md
