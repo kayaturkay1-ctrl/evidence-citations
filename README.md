@@ -1,12 +1,48 @@
 # Evidence Citations
 
-**Verify which cell a numerical claim cites in a PDF table.** The local verifier reads the row label, column heading and positions of the printed words. It selects the entry before it sees the claimed value. The lookup runs on a CPU and can work without a grid for the whole table.
+**Verify which cell a numerical claim cites in a PDF table.** Evidence Citations uses the positions of printed words to find the entry named by a row and heading. It runs on a CPU and compares the claimed value only after selecting the cell.
+
+**Available on [PyPI](https://pypi.org/project/evidence-citations/)** for Python 3.10 and later. One command installs the library with PDF support:
+
+```sh
+pip install evidence-citations
+```
+
+[Run the PDF example](#try-it-on-a-pdf) · [See the table lookup architecture](#table-lookup-architecture) · [Compare all eight methods](#eight-methods-on-the-same-claims) · [Reproduce the comparison](#reproduce-the-comparison)
 
 ![Indonesia row with two adjacent values of 158. Local lookup selected word 198 under the requested heading. The Docling grid selected word 199 in the next column.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/3f058186a2431c371b86199ba9845896c472fbd0/docs/figures/which-158.png)
 
 Both systems approved **158**. Both withheld approval when the claimed value was changed. Only one selected the cell marked by the independent XML reference. This recorded ICDAR development example is why the library keeps the **word IDs** behind a proposal: two identical verdicts can point a reader to two different places on a page.
 
-[Compare all eight methods](#eight-methods-on-the-same-claims) · [How lookup works](#how-lookup-works) · [Try it on a PDF](#try-it-on-a-pdf) · [Reproduce the comparison](#reproduce-the-comparison)
+<a name="how-lookup-works"></a>
+
+## Table lookup architecture
+
+How do you find the *2012 total* when a PDF gives you words and coordinates, but no cell borders? The local verifier needs to resolve one row–column intersection. In this example from SEE’s 2012 financial statement, it uses the white space between amounts on nearby rows to establish the column.
+
+![Table lookup architecture. Three peer rows define two horizontal spans separated by a gutter. The 2012 heading and the Total entry of $4.6 overlap the first span. PDF words 359 and 360 are selected whether the claim says $4.6 (approved) or $9.8 (withheld).](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/20f4974c8147e4bf19ff10906ff3677d6fdbe5a7/docs/figures/table-lookup-architecture.png)
+
+1. **Find the row.** The verifier locates the row label and the quotation in the passage the caller authorized on that page. If a label repeats, the quotation can distinguish the rows. The named heading determines which column to check.
+2. **Build a virtual column from the print.** For the body-gutter test, project the left and right edges of nearby body fragments onto the horizontal axis. Merge overlapping or closely spaced intervals. Here, a gap persists between the two groups of amounts across three peer rows. The green band shows the resulting horizontal span extended vertically so you can see that both *2012* and the first *Total* entry overlap it. The adjacent *2011* entry falls across the gap.
+3. **Compare only after selection.** The selected entry is `$4.6`, PDF words **359 and 360**. Changing the claim to `$9.8` leaves those IDs unchanged, even though `$9.8` is printed one column over. The first claim is approved and the second is withheld.
+
+The body-gutter test is one way to establish a column. Aligned peer entries or a heading row with distinct matches can also support lookup. Grouped headings require a check of the named heading path. If the enabled routes cannot resolve a unique entry, the local verifier abstains.
+
+Each proposal records word IDs for the row label, heading and value, plus group headings where available. The comparison treats ordinary numerals as printed, with declared display aliases, and recognized currency amounts as exact quantities with their qualifiers.
+
+<details>
+<summary>Inside the body-gutter test: geometry, tolerances and abstention</summary>
+
+![Measured positions for the SEE example. The nominal projection shows two ink spans with an empty strip between them; the 2012 span is supported by three peer rows.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/3f058186a2431c371b86199ba9845896c472fbd0/docs/figures/body-gutter.png)
+
+- The unit `h` is the median height of the row-label words. Starting at the cited entries’ baseline, the verifier collects nearby body lines. A large vertical gap (over `3.5h`) or a figure-free line with text spanning two entry centres stops the walk.
+- On a retained baseline, words less than `0.57h` apart join the same run, measured from its covered right edge. The verifier projects eligible fragments onto the horizontal axis and joins intervals with a gap below `0.5h`. Eligible detached currency signs fold into an amount to their right and percent signs into an amount to their left.
+- Each entry of the cited row must meet exactly one span, and different entries must meet different spans. The heading’s horizontal extent must overlap only the proposed entry’s span. For a wrapped heading, at least one of its printed lines must overlap that span. Another body line must put ink in the selected span and in at least one other span.
+- To check dependence on the crop, the verifier shifts the admission edges and the value cut together by up to `h/4`. It checks the placements where a word crosses a limit, the endpoints and intervening midpoints. All placements must identify the same entry, and the best horizontal margin must reach `h/50`. If this test declines, other enabled selection routes may still supply evidence.
+
+The figure redraws the horizontal marks from the study’s SEE 2012 example. When the body-gutter route was disabled in the development ablation, this claim lost its proposal. Across development panels, disabling it lost 39 positive approvals in 25 tables and gained one elsewhere. [Column model][model] · [Local selector][selector]
+
+</details>
 
 ## Results and runtime
 
@@ -42,32 +78,6 @@ Times are end-to-end medians from three rounds on the study machine. Local word 
 
 The primary P2 audit can exempt designated dot leaders outside a text-tight row-label box. The sensitivity includes every selected word. On P3 the interval includes zero. [Design and panel definitions][evaluation]
 
-## How lookup works
-
-A claim asks for one entry. On a table that reads *Site 2 | 20 | 82*, the quotation “Site 2 20 82” identifies the row. The heading “Yield kg” identifies which measurement to check. Changing the claimed yield from 20 to 82 leaves the row, the heading and the selected cell unchanged.
-
-**1. Bind the quotation to its source.** The caller supplies the PDF, page and passage the claim may cite. The verifier locates the quotation within that evidence. If a row label repeats, the quotation can distinguish its occurrences. A row printed in another table on the same page can have exactly the same text, which is why the authorized passage matters.
-
-**2. Establish the column from nearby print.** The local selector finds candidate entries on the cited row and checks them against the named heading. Aligned peer rows, a heading row with distinct matches, or the **body-gutter test** can supply column evidence. A request naming a group heading also has to match its printed scope. The lookup can return a cell without assigning every word on the page to a table cell.
-
-![Body-gutter test on the SEE finance table. Three peer rows support two separate horizontal spans. The 2012 heading and the Total entry of $4.6 overlap the same span. The $9.8 entry lies across the gutter.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/3f058186a2431c371b86199ba9845896c472fbd0/docs/figures/body-gutter.png)
-
-**Where the virtual column comes from.** In this financial statement, three other lines print amounts in the same two horizontal regions as the *Total* row. Project the ink from these lines onto the horizontal axis: their left and right edges vary, but a strip of whitespace persists between the two groups. That gives the verifier two candidate column spans. The heading *2012* overlaps just the first one; so does *$4.6*. Ask for *$9.8* under *2012* and the lookup still selects the words for *$4.6*.
-
-<details>
-<summary>Inside the body-gutter test: geometry, tolerances and abstention</summary>
-
-- The unit `h` is the median height of the row-label words. Starting at the cited entries’ baseline, the verifier collects nearby body lines. A large vertical gap (over `3.5h`) or a figure-free line with text spanning two entry centres stops the walk.
-- On a retained baseline, words less than `0.57h` apart join the same run, measured from its covered right edge. The verifier projects eligible fragments onto the horizontal axis and joins intervals with a gap below `0.5h`. Eligible detached currency signs fold into an amount to their right and percent signs into an amount to their left.
-- Each entry of the cited row must meet exactly one span, and different entries must meet different spans. The heading’s horizontal extent must overlap only the proposed entry’s span. For a wrapped heading, at least one of its printed lines must overlap that span. Another body line must put ink in the selected span and in at least one other span.
-- To check dependence on the crop, the verifier shifts the admission edges and the value cut together by up to `h/4`. It checks the placements where a word crosses a limit, the endpoints and intervening midpoints. All placements must identify the same entry, and the best horizontal margin must reach `h/50`. If this test declines, other enabled selection routes may still supply evidence.
-
-The figure redraws the horizontal marks from the study’s SEE 2012 example. When the body-gutter route was disabled in the development ablation, this claim lost its proposal. Across development panels, disabling it lost 39 positive approvals in 25 tables and gained one elsewhere. [Column model][model] · [Local selector][selector]
-
-</details>
-
-**3. Compare the selected entry and retain its location.** The comparator reads the claimed value at this point. It handles ordinary numerals as printed, with declared display aliases, and recognized currency spellings as exact quantities with their qualifiers. The proposal records word IDs for the row label, heading and value, plus group headings where available. Claim support and quotation location are reported separately.
-
 ### What happens when a grid proposes a cell?
 
 A grid supplies a reconstructed table. In the **grid-only** comparison, the verifier looks up the claim in that structure. The **hybrid** tries local lookup first and can also check a grid proposal against the printed row and heading. The **Docling grid** results below refer to our verifier using Docling’s table structure; the verifier issues the claim verdict.
@@ -78,13 +88,7 @@ On this correct claim from the P1 holdout, both proposals identified the right h
 
 ## Try it on a PDF
 
-Install on Python 3.10 or later. PDF support is included.
-
-```sh
-pip install evidence-citations
-```
-
-Download the [standalone example](https://github.com/kayaturkay1-ctrl/evidence-citations/blob/3f058186a2431c371b86199ba9845896c472fbd0/examples/verify_cell.py) as `verify_cell.py` and run `python verify_cell.py`. From a checkout, run `python examples/verify_cell.py`.
+After installation, download the [standalone example](https://github.com/kayaturkay1-ctrl/evidence-citations/blob/3f058186a2431c371b86199ba9845896c472fbd0/examples/verify_cell.py) as `verify_cell.py` and run `python verify_cell.py`. From a checkout, run `python examples/verify_cell.py`.
 
 The example creates a temporary PDF, makes two claims about the yield at Site 2 and checks the same quotation for both. Expected output:
 
