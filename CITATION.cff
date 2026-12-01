@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Cite this software version when using the library. Cite the separate scoring deposit for the study results."
+type: software
+title: "Evidence Citations"
+authors:
+  - family-names: Kaya
+    given-names: Türkay
+    affiliation: INSA Lyon
+version: "0.9.0.post1"
+repository-code: "https://github.com/kayaturkay1-ctrl/evidence-citations"
+license: AGPL-3.0-only
+references:
+  - type: software
+    title: "Physical Cell Attribution for Numerical Claim Verification in PDF Tables — scoring tools and aggregate results"
+    authors:
+      - family-names: Kaya
+        given-names: Türkay
+    doi: "10.5281/zenodo.24731971"

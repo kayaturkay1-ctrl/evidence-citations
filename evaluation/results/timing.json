@@ -1,0 +1,371 @@
+[
+ {
+  "panel": "P1",
+  "arms": {
+   "local": {
+    "rounds": 3,
+    "verify_per_page": 0.7332053480181369,
+    "page_median": 0.5289435498416424,
+    "page_p95": 1.4962203002069145,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.7332053480181369,
+    "requests": 977,
+    "pages": 102
+   },
+   "native": {
+    "rounds": 3,
+    "verify_per_page": 1.396345977429483,
+    "page_median": 1.237497850030195,
+    "page_p95": 2.49718460009899,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 1.396345977429483,
+    "requests": 977,
+    "pages": 102
+   },
+   "combined": {
+    "rounds": 3,
+    "verify_per_page": 1.4940451548889042,
+    "page_median": 1.2351238500559703,
+    "page_p95": 3.227459799963981,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 1.4940451548889042,
+    "requests": 977,
+    "pages": 102
+   },
+   "nearest": {
+    "rounds": 3,
+    "verify_per_page": 0.4305382470575198,
+    "page_median": 0.4015012498712167,
+    "page_p95": 0.7924429003614932,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.4305382470575198,
+    "requests": 977,
+    "pages": 102
+   },
+   "docling": {
+    "rounds": 3,
+    "verify_per_page": 0.7974106529579206,
+    "page_median": 0.7636041999212466,
+    "page_p95": 1.385292699909769,
+    "grid_gpu_per_page": 2.736180385293932,
+    "end_to_end_per_page": 3.5335910382518527,
+    "requests": 977,
+    "pages": 102,
+    "end_to_end_cpu_docling_per_page": 23.609441961782675
+   },
+   "docling_local": {
+    "rounds": 3,
+    "verify_per_page": 0.9428264999981312,
+    "page_median": 0.6445112500805408,
+    "page_p95": 1.9306935999775305,
+    "grid_gpu_per_page": 2.736180385293932,
+    "end_to_end_per_page": 3.679006885292063,
+    "requests": 977,
+    "pages": 102,
+    "end_to_end_cpu_docling_per_page": 23.754857808822884
+   },
+   "tatr": {
+    "rounds": 3,
+    "verify_per_page": 0.6241570146921018,
+    "page_median": 0.5198287998791784,
+    "page_p95": 1.3003485999070108,
+    "grid_gpu_per_page": 1.180661426470204,
+    "end_to_end_per_page": 1.8048184411623058,
+    "requests": 977,
+    "pages": 102
+   },
+   "tatr_local": {
+    "rounds": 3,
+    "verify_per_page": 0.8932611205530645,
+    "page_median": 0.6117257500300184,
+    "page_p95": 1.8274587999330834,
+    "grid_gpu_per_page": 1.180661426470204,
+    "end_to_end_per_page": 2.0739225470232685,
+    "requests": 977,
+    "pages": 102
+   }
+  },
+  "grids": {
+   "docling_gpu": {
+    "rounds": 3,
+    "seconds_per_page": 2.736180385293932,
+    "init_seconds": 2.114290799945593,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "tables_equal_sealed": [
+     102,
+     102,
+     102
+    ],
+    "pages": 102
+   },
+   "tatr_gpu": {
+    "rounds": 3,
+    "seconds_per_page": 1.180661426470204,
+    "init_seconds": 8.856374399969354,
+    "device": "cuda",
+    "tables_equal_sealed": [
+     102,
+     102,
+     102
+    ],
+    "pages": 102
+   },
+   "docling_cpu": {
+    "rounds": 1,
+    "seconds_per_page": 22.812031308824753,
+    "init_seconds": 1.4352911999449134,
+    "device": "cpu",
+    "tables_equal_sealed": [
+     0
+    ],
+    "pages": 102
+   }
+  }
+ },
+ {
+  "panel": "P2",
+  "arms": {
+   "local": {
+    "rounds": 3,
+    "verify_per_page": 0.16886601686629807,
+    "page_median": 0.14426090009510517,
+    "page_p95": 0.3023864000570029,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.16886601686629807,
+    "requests": 865,
+    "pages": 101
+   },
+   "native": {
+    "rounds": 3,
+    "verify_per_page": 0.650463771285941,
+    "page_median": 0.5135072000557557,
+    "page_p95": 1.659702599979937,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.650463771285941,
+    "requests": 865,
+    "pages": 101
+   },
+   "combined": {
+    "rounds": 3,
+    "verify_per_page": 0.6862862554613943,
+    "page_median": 0.5340897999703884,
+    "page_p95": 1.6659452999010682,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.6862862554613943,
+    "requests": 865,
+    "pages": 101
+   },
+   "nearest": {
+    "rounds": 3,
+    "verify_per_page": 0.1577402732789166,
+    "page_median": 0.15466079965699464,
+    "page_p95": 0.24702339991927147,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.1577402732789166,
+    "requests": 865,
+    "pages": 101
+   },
+   "docling": {
+    "rounds": 3,
+    "verify_per_page": 0.20618757427587073,
+    "page_median": 0.17490939993876964,
+    "page_p95": 0.3958188999677077,
+    "grid_gpu_per_page": 2.3543661910899925,
+    "end_to_end_per_page": 2.560553765365863,
+    "requests": 865,
+    "pages": 101,
+    "end_to_end_cpu_docling_per_page": 12.822099719821283
+   },
+   "docling_local": {
+    "rounds": 3,
+    "verify_per_page": 0.22815607425798246,
+    "page_median": 0.1967878999421373,
+    "page_p95": 0.4019756002817303,
+    "grid_gpu_per_page": 2.3543661910899925,
+    "end_to_end_per_page": 2.5825222653479747,
+    "requests": 865,
+    "pages": 101,
+    "end_to_end_cpu_docling_per_page": 12.844068219803395
+   },
+   "tatr": {
+    "rounds": 3,
+    "verify_per_page": 0.19885629802910001,
+    "page_median": 0.161503899958916,
+    "page_p95": 0.382204300025478,
+    "grid_gpu_per_page": 1.6348246089113636,
+    "end_to_end_per_page": 1.8336809069404636,
+    "requests": 865,
+    "pages": 101
+   },
+   "tatr_local": {
+    "rounds": 3,
+    "verify_per_page": 0.23765459108526016,
+    "page_median": 0.20270529994741082,
+    "page_p95": 0.4231420998694375,
+    "grid_gpu_per_page": 1.6348246089113636,
+    "end_to_end_per_page": 1.8724791999966237,
+    "requests": 865,
+    "pages": 101
+   }
+  },
+  "grids": {
+   "docling_gpu": {
+    "rounds": 3,
+    "seconds_per_page": 2.3543661910899925,
+    "init_seconds": 1.9133848999626935,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "tables_equal_sealed": [
+     101,
+     101,
+     101
+    ],
+    "pages": 101
+   },
+   "tatr_gpu": {
+    "rounds": 3,
+    "seconds_per_page": 1.6348246089113636,
+    "init_seconds": 7.711995900026523,
+    "device": "cuda",
+    "tables_equal_sealed": [
+     101,
+     101,
+     101
+    ],
+    "pages": 101
+   },
+   "docling_cpu": {
+    "rounds": 1,
+    "seconds_per_page": 12.615912145545412,
+    "init_seconds": 1.4359670999692753,
+    "device": "cpu",
+    "tables_equal_sealed": [
+     0
+    ],
+    "pages": 101
+   }
+  }
+ },
+ {
+  "panel": "P3",
+  "arms": {
+   "local": {
+    "rounds": 3,
+    "verify_per_page": 0.6985086300760707,
+    "page_median": 0.5646615001605824,
+    "page_p95": 1.6837108000181615,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.6985086300760707,
+    "requests": 943,
+    "pages": 103
+   },
+   "native": {
+    "rounds": 3,
+    "verify_per_page": 0.9298011825060544,
+    "page_median": 0.8312385001918301,
+    "page_p95": 1.6767903001746163,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.9298011825060544,
+    "requests": 943,
+    "pages": 103
+   },
+   "combined": {
+    "rounds": 3,
+    "verify_per_page": 1.767615773785154,
+    "page_median": 1.4649986999575049,
+    "page_p95": 3.607634300016798,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 1.767615773785154,
+    "requests": 943,
+    "pages": 103
+   },
+   "nearest": {
+    "rounds": 3,
+    "verify_per_page": 0.4910645436753239,
+    "page_median": 0.4611980001209304,
+    "page_p95": 0.9657897998113185,
+    "grid_gpu_per_page": 0.0,
+    "end_to_end_per_page": 0.4910645436753239,
+    "requests": 943,
+    "pages": 103
+   },
+   "docling": {
+    "rounds": 3,
+    "verify_per_page": 0.9066353339636336,
+    "page_median": 0.8661133998539299,
+    "page_p95": 1.6611772001488134,
+    "grid_gpu_per_page": 2.4718095747521147,
+    "end_to_end_per_page": 3.3784449087157484,
+    "requests": 943,
+    "pages": 103,
+    "end_to_end_cpu_docling_per_page": 11.723228301930929
+   },
+   "docling_local": {
+    "rounds": 3,
+    "verify_per_page": 0.78684187478847,
+    "page_median": 0.5881093997741118,
+    "page_p95": 1.9222094002179801,
+    "grid_gpu_per_page": 2.4718095747521147,
+    "end_to_end_per_page": 3.2586514495405847,
+    "requests": 943,
+    "pages": 103,
+    "end_to_end_cpu_docling_per_page": 11.603434842755766
+   },
+   "tatr": {
+    "rounds": 3,
+    "verify_per_page": 0.46918134758072605,
+    "page_median": 0.40620210010092705,
+    "page_p95": 0.8820158997550607,
+    "grid_gpu_per_page": 0.5377658203886189,
+    "end_to_end_per_page": 1.006947167969345,
+    "requests": 943,
+    "pages": 103
+   },
+   "tatr_local": {
+    "rounds": 3,
+    "verify_per_page": 0.5914581340050451,
+    "page_median": 0.47647219989448786,
+    "page_p95": 1.2787862999830395,
+    "grid_gpu_per_page": 0.5377658203886189,
+    "end_to_end_per_page": 1.129223954393664,
+    "requests": 943,
+    "pages": 103
+   }
+  },
+  "grids": {
+   "docling_gpu": {
+    "rounds": 3,
+    "seconds_per_page": 2.4718095747521147,
+    "init_seconds": 2.0242656999034807,
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "tables_equal_sealed": [
+     103,
+     103,
+     103
+    ],
+    "pages": 103
+   },
+   "tatr_gpu": {
+    "rounds": 3,
+    "seconds_per_page": 0.5377658203886189,
+    "init_seconds": 9.787614100030623,
+    "device": "cuda",
+    "tables_equal_sealed": [
+     103,
+     103,
+     103
+    ],
+    "pages": 103
+   },
+   "docling_cpu": {
+    "rounds": 1,
+    "seconds_per_page": 10.816592967967296,
+    "init_seconds": 1.4624216000083834,
+    "device": "cpu",
+    "tables_equal_sealed": [
+     0
+    ],
+    "pages": 103
+   }
+  }
+ }
+]

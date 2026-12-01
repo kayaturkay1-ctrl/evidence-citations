@@ -1,0 +1,29 @@
+Component licences for the 0.9.0 replication package
+Copyright 2026 Türkay Kaya, for the author's original contributions.
+
+Engine: the author licenses the original evidence_citations implementation in the
+frozen wheel and source/evidence_citations/ in the v0.9.0 source archive under the
+GNU Affero General Public License, version 3 (AGPL-3.0-only). The same grant
+applies to the duplicate engine wheel in the development records. The original
+wheel and tagged source archive are preserved byte for byte. Keep this notice and
+rights/AGPL-3.0-only.txt with redistributed copies.
+
+Scoring and audit tools: the author licenses the original scoring, evaluation
+and audit code in this package under the Apache License, Version 2.0. Examples
+include blind/tools/score_v090.py, blind/diagnostics/, the development scoring
+and audit scripts, paper/tools/table1.py, paper/tools/table_values.py and
+verification/*.py. Original scoring and audit code in the tagged tree is covered
+by the same grant. See rights/Apache-2.0.txt. Existing third-party notices apply
+to the respective contributions.
+
+Panel data: the author's shareable original contributions to request manifests,
+role references, control construction records, panel logs and study-generated
+panel data are made available under Community Data License Agreement -
+Permissive, Version 2.0. See rights/CDLA-Permissive-2.0.txt. Read RIGHTS.tsv
+and rights/SOURCES.md for the origins of the data within those files.
+
+FinTabNet source data retain CDLA-Permissive-1.0; PubTables-1M annotations
+retain CDLA-Permissive-2.0. Article and filing text, third-party tables, images,
+software and other pre-existing material remain subject to their own terms.
+These grants apply to rights the author owns. No additional grant is made here
+for unlisted materials, including third-party content or historical drafts.

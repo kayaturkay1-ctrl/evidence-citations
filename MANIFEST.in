@@ -1,0 +1,5 @@
+include tools/gen_tick_kernel.py tools/kernel_reference.py
+include LICENSE COMPONENTS.txt rights/AGPL-3.0-only.txt
+prune evaluation
+prune tests
+prune .github

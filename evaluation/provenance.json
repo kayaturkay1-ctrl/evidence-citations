@@ -1,0 +1,19 @@
+{
+  "full_archive_sha256": "ea2141ba14910322a82c73b318b753c52d592d1fcdc539b85c1dcc3a764d6de3",
+  "sha256": {
+    "blind/PROTOCOL.md": "1f5ecec3f26ffb5ae74ea0d6e43b802ab9225c8caddfcfd2150944ec3caa6a35",
+    "blind/TIMING.md": "5b016bf88672c0c5210b650b2fd185dd77c0c59ddba9828beff73451153b2bd5",
+    "blind/panels/P1/attempt-1/report.json": "87829fafc03970aa2d3c92a9b05f433f533f2e357845a49fd8b1bbc260914637",
+    "blind/panels/P1/manifest.json": "18e038f5369d7e0717c6b894b95f1348032da7da6fea704930b0bcfb1354a4af",
+    "blind/panels/P2/attempt-1/report.json": "9685bcce9f6ae4fd216e6da1a009853e0f62bf95a63a8de8647727f90f40d199",
+    "blind/panels/P2/manifest.json": "f1917d3789c92b04f5085fc31862ddd47875ea96a7d41a378381213780d4aa2e",
+    "blind/panels/P3/attempt-1/report.json": "551c5e4f615f54865c1c49305060e87d55a43e32b21b654253257f6d9a1bee60",
+    "blind/panels/P3/manifest.json": "b2a0cfec6f79ac73ae769d36daa47b530ab245577f71bafc6ed004dd25003c26",
+    "results/timing.json": "7c85c3f4213937740628479b06234313d121a077549afed41a16f480196898de",
+    "rights/Apache-2.0.txt": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+    "rights/CDLA-Permissive-2.0.txt": "4531a67d443284d93ffed0803df5b10634aff21c3d77e381f2d48af01d875868",
+    "tools/score_v090.py": "c62d898b248fa624331bd46d0c628c2f15d2c9ca839ddbf6d4428dbd0bcc0535",
+    "tools/test_comparison_oracle.py": "07287b1b1ae99d9a1b8755bf5702167aecab7888c1eb7d6e0ab5f217c28d1532"
+  },
+  "source_engine": "v0.9.0, 7e9896b847863b117ae7028c90c49fd1f8209a61"
+}
