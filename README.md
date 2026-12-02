@@ -46,11 +46,21 @@ The figure redraws the horizontal marks from the study’s SEE 2012 example. Whe
 
 ## Results and runtime
 
+### What we tested on
+
+Development used ICDAR 2013 tables, SciTSR, Camelot test fixtures, and separate samples from FinTabNet and PubTables-1M.
+
+**Blind evaluation.** We froze the verifier before testing all eight methods on the same three panels. Each panel holds out a different unit from verifier development. [Sampling details and source references][evaluation]
+
+| Panel | Source and documents | Source split | Held out from verifier development | Eligible plain positive claims |
+|---|---|---|---|---:|
+| P1 | PubTables-1M · scientific articles | Structure test | Articles | 244 |
+| P2 | FinTabNet · financial statements | Train | Issuer families | 114 |
+| P3 | PubTables-1M · scientific articles | Validation | Journals outside the identified development set | 245 |
+
 ### Eight methods on the same claims
 
-Each panel column counts **correct claims that were both approved and traced to the reference cell**. The denominator in the heading includes every eligible plain claim, including abstentions. P1 holds out PubTables-1M articles, P2 FinTabNet issuer families and P3 PubTables-1M journals from verifier development.
-
-**Blind evaluation.** We froze the verifier before testing all eight methods on three panels held out from verifier development.
+Each panel column counts **correct claims that were both approved and traced to the reference cell**. The denominator includes every eligible plain positive claim, including abstentions.
 
 | Method | P1 (244) | P2 (114) | P3 (245) | False approvals (1,497 controls) | Seconds/page (P1 / P2 / P3) |
 |---|---:|---:|---:|---:|---|
@@ -119,8 +129,8 @@ Run this from the repository root. It reads the [paired outcomes by cluster][clu
 To invoke the original checks, download the wheel from the [release][release] into the checkout after installing the library:
 
 ```sh
-python -B tests/test_parent_fixtures.py evidence_citations-0.9.0.post7-py3-none-any.whl
-python -B evaluation/tools/test_comparison_oracle.py --strict-verdicts --source evidence_citations-0.9.0.post7-py3-none-any.whl
+python -B tests/test_parent_fixtures.py evidence_citations-0.9.0.post8-py3-none-any.whl
+python -B evaluation/tools/test_comparison_oracle.py --strict-verdicts --source evidence_citations-0.9.0.post8-py3-none-any.whl
 python -B evaluation/tools/score_v090.py selftest
 ```
 
@@ -128,7 +138,7 @@ python -B evaluation/tools/score_v090.py selftest
 
 ## Citation and licensing
 
-This repository accompanies *Physical Cell Attribution for Numerical Claim Verification in PDF Tables*. For the library, cite [Evidence Citations 0.9.0.post7][release] ([citation metadata][cite]). For the scoring tools and study results, cite [Zenodo · 10.5281/zenodo.24731971][public].
+This repository accompanies *Physical Cell Attribution for Numerical Claim Verification in PDF Tables*. For the library, cite [Evidence Citations 0.9.0.post8][release] ([citation metadata][cite]). For the scoring tools and study results, cite [Zenodo · 10.5281/zenodo.24731971][public].
 
 The 52 Python implementation modules in the public wheel are byte-identical to those in the study engine `0.9.0`. The packaging differs. The study used Python 3.12.10 and PyMuPDF 1.26.6. The SHA-256 digest of the study wheel is `7d02bbe6ac83f2b07458b2d5b3f994089c41c6317a1f9d6b3ce393125d5b64f7`.
 
@@ -136,18 +146,18 @@ The engine is licensed under **AGPL-3.0-only**, the evaluation tools under **Apa
 
 [public]: https://doi.org/10.5281/zenodo.24731971
 [full]: https://doi.org/10.5281/zenodo.24726819
-[release]: https://github.com/kayaturkay1-ctrl/evidence-citations/releases/tag/v0.9.0.post7
-[cite]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/CITATION.cff
-[evaluation]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/README.md
-[clusters]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/results/cluster_counts.csv
-[fixture]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/tests/test_parent_fixtures.py
-[oracle]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/tools/test_comparison_oracle.py
-[scorer]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/tools/score_v090.py
-[p1]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/results/P1.json
-[p2]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/results/P2.json
-[p3]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/results/P3.json
-[timings]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/results/timing.json
-[model]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/source/evidence_citations/_column_model.py
-[selector]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/source/evidence_citations/_row_projection.py
-[components]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/COMPONENTS.txt
-[licenses]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post7/evaluation/LICENSE.md
+[release]: https://github.com/kayaturkay1-ctrl/evidence-citations/releases/tag/v0.9.0.post8
+[cite]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/CITATION.cff
+[evaluation]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/README.md
+[clusters]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/results/cluster_counts.csv
+[fixture]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/tests/test_parent_fixtures.py
+[oracle]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/tools/test_comparison_oracle.py
+[scorer]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/tools/score_v090.py
+[p1]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/results/P1.json
+[p2]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/results/P2.json
+[p3]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/results/P3.json
+[timings]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/results/timing.json
+[model]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/source/evidence_citations/_column_model.py
+[selector]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/source/evidence_citations/_row_projection.py
+[components]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/COMPONENTS.txt
+[licenses]: https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post8/evaluation/LICENSE.md
