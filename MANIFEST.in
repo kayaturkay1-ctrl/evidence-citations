@@ -3,5 +3,5 @@ include LICENSE COMPONENTS.txt rights/AGPL-3.0-only.txt
 prune evaluation
 prune tests
 prune .github
-include examples/verify_cell.py
+include examples/verify_cell.py examples/verify_text.py examples/rag_answer.py
 recursive-include docs/figures *.png render.py

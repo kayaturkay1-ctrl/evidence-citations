@@ -2,17 +2,30 @@
 
 **Verify which cell a numerical claim cites in a PDF table.** Evidence Citations uses the positions of printed words to find the entry named by a row and heading. It runs on a CPU and compares the claimed value only after selecting the cell.
 
+**PDF table verification is the primary focus, with additional rule-based verification for plain-text RAG answers.** Evidence Citations can also serve as the deterministic check in a RAG pipeline: add `generation_instructions()` to the model prompt, parse the citation records it returns, and verify each claim against the passages your retriever authorized, without calling another model. Only PDF table attribution has been evaluated on the three blind panels. The [plain-text examples](#plain-text-and-rag-answers) show what the additional checks can establish.
+
 **Available on [PyPI](https://pypi.org/project/evidence-citations/)** for Python 3.10 and later. One command installs the library with PDF support:
 
 ```sh
 pip install evidence-citations
 ```
 
-[Run the PDF example](#try-it-on-a-pdf) · [See the table lookup architecture](#table-lookup-architecture) · [Compare all eight methods](#eight-methods-on-the-same-claims) · [Reproduce the comparison](#reproduce-the-comparison)
+[What it verifies](#what-it-verifies) · [Check plain text](#plain-text-and-rag-answers) · [Run the PDF example](#try-it-on-a-pdf) · [See the table lookup architecture](#table-lookup-architecture) · [Compare all eight methods](#eight-methods-on-the-same-claims) · [Reproduce the comparison](#reproduce-the-comparison)
 
 ![Indonesia row with two adjacent values of 158. Local lookup selected word 198 under the requested heading. The Docling grid selected word 199 in the next column.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/3f058186a2431c371b86199ba9845896c472fbd0/docs/figures/which-158.png)
 
 Both systems approved **158**. Both withheld approval when the claimed value was changed. Only one selected the cell marked by the independent XML reference. This recorded ICDAR development example is why the library keeps the **word IDs** behind a proposal: two identical verdicts can point a reader to two different places on a page.
+
+## What it verifies
+
+| Capability | Entry point | Evidence and scope |
+|---|---|---|
+| Attribute a numerical claim to a printed table cell | `CitationEngine(mode="strict")` | **Evaluated** on three blind panels of born-digital PDF tables. [See the eight-arm comparison](#eight-methods-on-the-same-claims). |
+| Locate a quotation on its designated PDF page | `CitationEngine(mode="strict")` | Part of the table evaluation. Standalone quotation location has no separate benchmark here. |
+| Check a claim against an authorized text passage | `CitationEngine(mode="text_only")` | Implemented. Examples below cover a changed amount, reversed negation, stronger wording and a missing quotation. Plain-text accuracy has not been benchmarked. |
+| Link claims in an answer to citation records | `verify_answer` | Implemented. Returns claim verdicts and reasons. The structured citation channel works with caller-supplied model output. |
+| Check explicitly annotated claims and validity dates | `verify_claims` | Implemented. The caller supplies claims, evidence links and any validity intervals or as-of date. |
+| General paraphrase or semantic entailment (NLI) | — | **Unsupported.** The text verifier uses defined matching rules; it has no general-purpose model for deciding that two sentences mean the same thing. |
 
 <a name="how-lookup-works"></a>
 
@@ -110,6 +123,47 @@ The example creates a temporary PDF, makes two claims about the yield at Site 2 
 ```
 
 For your own document, register the file with `CitationEngine.register_pdf`, pass the authorized passage as a `Source` with its **one-based** page number, and call `verify_answer` with the statement and quotation. Read `result.citations` for the verified location and `result.claims` for support. The local table mode is intended for born-digital PDFs with extractable word positions.
+
+## One citation, two decisions
+
+![A claim asserting €500 is linked to a citation record whose quotation says €350. The quotation is located on page 1, but the claim receives insufficient support.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/62739bee9a266ea8af1f8a463c85b0cdad3ec19a/docs/figures/claim-link.png)
+
+The model supplies the answer span, quotation and source ID. The host supplies the authorized passage, page and PDF. In this example the engine locates “The deposit is €350.” on page 1. The claim says €500. The audit records `location_verified: true`, `support_verdict: "insufficient"`, `reasons: ["value_or_condition_conflict"]` and `accepted: false`. Read `result.audit` to see both decisions, including unsuccessful links. Here `result.citations` is empty.
+
+## Plain text and RAG answers
+
+No PDF is needed when the source is text. [`examples/verify_text.py`](https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post9/examples/verify_text.py) checks six citations against one synthetic annual-report passage:
+
+```text
+supported -                              Revenue reached $10 million in 2024.
+withheld  value_or_condition_conflict    Revenue reached $20 million in 2024.
+withheld  value_or_condition_conflict    Operating costs increased in 2024.
+withheld  deterministic_support_missing  Revenue will increase next year.
+withheld  deterministic_support_missing  The company purchased a French business.
+withheld  quote_not_in_parent            Revenue reached $10 million in 2024.
+```
+
+The last line uses the same claim as the first, but the submitted quotation says *2025* and is absent from the source. In the other withheld cases, the quote is present: the amount changes, “did not increase” becomes “increased”, “may” becomes “will”, or the wording falls outside the supported rules.
+
+In a RAG application, keep the retriever’s authorized passages separate from the model’s answer and citation records. The following excerpt uses the inputs defined in [`examples/rag_answer.py`](https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post9/examples/rag_answer.py). Add `generation_instructions()` to your model prompt; the example supplies a saved response so you can run it offline.
+
+```python
+from evidence_citations import CitationEngine, parse_records
+
+records = parse_records(CITATIONS_JSON)
+with CitationEngine(mode="text_only") as engine:
+    result = engine.verify_answer(ANSWER, sources=SOURCES, citations=records, fallback=False)
+
+for claim in result.claims:
+    print(claim["claim_id"], claim["verdict"], ", ".join(claim["reasons"]) or "-")
+```
+
+```text
+claim-0-36 supports -
+claim-37-71 insufficient value_or_condition_conflict
+```
+
+The two claim IDs identify character spans in the answer. Only the sources the host passes to the engine can authorize evidence. The [post9 release](https://github.com/kayaturkay1-ctrl/evidence-citations/releases/tag/v0.9.0.post9) includes both text examples; the pinned post8 links below reproduce the earlier table release.
 
 ## Reproduce the comparison
 
