@@ -264,9 +264,49 @@ def results():
     p.save("audited-coverage")
 
 
+def rag_pipeline():
+    p = Plate(724, PAPER)
+    p.text(42, 36, "EVIDENCE CITATIONS IN A RAG PIPELINE", 17, "mono", GREEN)
+    p.text(40, 96, "Check the answer before it is shown", 44, "serif")
+    p.text(43, 146, "The engine reads the model's citation records and the passages the retriever authorized.", 20, color=SOFT)
+    left, right, label_x, note_x, arrow_x = 40, 700, 64, 292, 150
+    steps = (
+        ("Documents", "PDF pages and text passages"),
+        ("Retriever", "selects the passages an answer may cite"),
+        ("LLM", "writes the answer and its citation records"),
+        ("Evidence Citations", "checks each claim with deterministic rules"),
+        ("Verified answer", "claim verdicts, cited words and an audit"),
+    )
+    tops = [190 + 94 * i for i in range(len(steps))]
+    for i, ((label, note), top) in enumerate(zip(steps, tops)):
+        engine = label == "Evidence Citations"
+        p.box(left, top, right, top + 64, "#e1efd5" if engine else "#ffffff",
+              GREEN if engine else HAIR, 2 if engine else 1, radius=10)
+        p.text(label_x, top + 32, label, 23, "bold", GREEN if engine else INK)
+        p.text(note_x, top + 32, note, 19, color=INK if engine else SOFT)
+        if i:
+            p.line(arrow_x, tops[i - 1] + 64, arrow_x, top - 2, "#7d9185", 2)
+            p.d.polygon(p.xy(arrow_x - 7, top - 11, arrow_x + 7, top - 11, arrow_x, top - 1), fill="#7d9185")
+    # Dashed link: the retriever's authorized passages go straight to the verifier.
+    side, y0, y1 = 744, tops[1] + 32, tops[3] + 32
+    p.line(right, y0, side, y0, GREEN, 2)
+    y = y0
+    while y < y1:
+        p.line(side, y, side, min(y + 10, y1), GREEN, 2)
+        y += 18
+    p.line(side, y1, right + 12, y1, GREEN, 2)
+    p.d.polygon(p.xy(right + 13, y1 - 7, right + 13, y1 + 7, right + 2, y1), fill=GREEN)
+    for k, words in enumerate(("authorized passages", "and PDF pages", "from the retriever")):
+        p.text(side + 20, tops[2] + 6 + 26 * k, words, 19, "body", GREEN)
+    p.line(44, 664, 991, 664)
+    p.text(44, 692, "Only PDF table attribution has been evaluated on the blind panels.", 18, color=SOFT)
+    p.save("rag-pipeline")
+
+
 if __name__ == "__main__":
     indonesia()
     architecture()
     gutter()
     wrong_row()
     results()
+    rag_pipeline()
