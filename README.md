@@ -145,6 +145,8 @@ withheld  quote_not_in_parent            Revenue reached $10 million in 2024.
 
 The last line uses the same claim as the first, but the submitted quotation says *2025* and is absent from the source. In the other withheld cases, the quote is present: the amount changes, “did not increase” becomes “increased”, “may” becomes “will”, or the wording falls outside the supported rules.
 
+![RAG pipeline. Documents feed a retriever, and an LLM writes the answer with citation records. Evidence Citations checks each claim against the passages and PDF pages the retriever authorized, and returns claim verdicts, cited words and an audit.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/86bc4286af613163418079c108d4ebc83facc773/docs/figures/rag-pipeline.png)
+
 In a RAG application, keep the retriever’s authorized passages separate from the model’s answer and citation records. The following excerpt uses the inputs defined in [`examples/rag_answer.py`](https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post9/examples/rag_answer.py). Add `generation_instructions()` to your model prompt; the example supplies a saved response so you can run it offline.
 
 ```python
