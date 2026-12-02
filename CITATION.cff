@@ -6,7 +6,7 @@ authors:
   - family-names: Kaya
     given-names: Türkay
     affiliation: INSA Lyon
-version: "0.9.0.post10"
+version: "0.9.0.post11"
 repository-code: "https://github.com/kayaturkay1-ctrl/evidence-citations"
 license: AGPL-3.0-only
 references:

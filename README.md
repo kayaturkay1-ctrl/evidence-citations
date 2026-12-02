@@ -2,7 +2,13 @@
 
 **Verify which cell a numerical claim cites in a PDF table.** Evidence Citations uses the positions of printed words to find the entry named by a row and heading. It runs on a CPU and compares the claimed value only after selecting the cell.
 
-**PDF table verification is the primary focus, with additional rule-based verification for plain-text RAG answers.** Evidence Citations can also serve as the deterministic check in a RAG pipeline: add `generation_instructions()` to the model prompt, parse the citation records it returns, and verify each claim against the passages your retriever authorized, without calling another model. Only PDF table attribution has been evaluated on the three blind panels. The [plain-text examples](#plain-text-and-rag-answers) show what the additional checks can establish.
+**PDF table verification is the primary focus, standalone or inside a RAG pipeline, with additional rule-based verification for plain-text answers.** One deterministic engine serves three uses, without calling another model:
+
+- **Standalone table verification.** Check a numerical claim against the printed table cell it names, with no language model involved.
+- **RAG verification.** When an LLM answer cites a PDF table, check each table number against the cited page before the answer is shown. [See the RAG table example](#rag-answers-that-cite-pdf-tables).
+- **Plain-text checks, as an extra.** Rule-based checks of quotations, values, negation and wording for text sources. They have not been benchmarked, and general semantic entailment (NLI) is not supported. [See the plain-text examples](#plain-text-and-rag-answers).
+
+The three blind panels measured cell attribution for supplied table claims, not end-to-end RAG answer quality.
 
 **Available on [PyPI](https://pypi.org/project/evidence-citations/)** for Python 3.10 and later. One command installs the library with PDF support:
 
@@ -10,7 +16,7 @@
 pip install evidence-citations
 ```
 
-[What it verifies](#what-it-verifies) · [Check plain text](#plain-text-and-rag-answers) · [Run the PDF example](#try-it-on-a-pdf) · [See the table lookup architecture](#table-lookup-architecture) · [Compare all eight methods](#eight-methods-on-the-same-claims) · [Reproduce the comparison](#reproduce-the-comparison)
+[What it verifies](#what-it-verifies) · [Verify RAG table answers](#rag-answers-that-cite-pdf-tables) · [Check plain text](#plain-text-and-rag-answers) · [Run the PDF example](#try-it-on-a-pdf) · [See the table lookup architecture](#table-lookup-architecture) · [Compare all eight methods](#eight-methods-on-the-same-claims) · [Reproduce the comparison](#reproduce-the-comparison)
 
 ![Indonesia row with two adjacent values of 158. Local lookup selected word 198 under the requested heading. The Docling grid selected word 199 in the next column.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/3f058186a2431c371b86199ba9845896c472fbd0/docs/figures/which-158.png)
 
@@ -21,6 +27,7 @@ Both systems approved **158**. Both withheld approval when the claimed value was
 | Capability | Entry point | Evidence and scope |
 |---|---|---|
 | Attribute a numerical claim to a printed table cell | `CitationEngine(mode="strict")` | **Evaluated** on three blind panels of born-digital PDF tables. [See the eight-arm comparison](#eight-methods-on-the-same-claims). |
+| Check the table numbers in an LLM answer against the cited PDF cells | `verify_answer` in `CitationEngine(mode="strict")`, with `parse_records` and a registered PDF | Uses the same table engine as the evaluation. The blind panels supplied the claims from annotations, not from model output. [See the RAG table example](#rag-answers-that-cite-pdf-tables). |
 | Locate a quotation on its designated PDF page | `CitationEngine(mode="strict")` | Part of the table evaluation. Standalone quotation location has no separate benchmark here. |
 | Check a claim against an authorized text passage | `CitationEngine(mode="text_only")` | Implemented. Examples below cover a changed amount, reversed negation, stronger wording and a missing quotation. Plain-text accuracy has not been benchmarked. |
 | Link claims in an answer to citation records | `verify_answer` | Implemented. Returns claim verdicts and reasons. The structured citation channel works with caller-supplied model output. |
@@ -124,6 +131,75 @@ The example creates a temporary PDF, makes two claims about the yield at Site 2 
 
 For your own document, register the file with `CitationEngine.register_pdf`, pass the authorized passage as a `Source` with its **one-based** page number, and call `verify_answer` with the statement and quotation. Read `result.citations` for the verified location and `result.claims` for support. The local table mode is intended for born-digital PDFs with extractable word positions.
 
+## RAG answers that cite PDF tables
+
+When an LLM answer takes a number from a PDF table, Evidence Citations can check it against the printed cell before the answer is shown. The engine runs after generation. It reads the model's answer, the model's citation records, and the passages and PDF pages your retriever authorized.
+
+![RAG pipeline. Documents feed a retriever, and an LLM writes the answer with citation records. Evidence Citations checks each claim against the passages and PDF pages the retriever authorized, and returns claim verdicts, cited words and an audit.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/86bc4286af613163418079c108d4ebc83facc773/docs/figures/rag-pipeline.png)
+
+### What the engine needs
+
+| Input | Supplied by | How |
+|---|---|---|
+| The original PDF | Your application | `engine.register_pdf(path, document_id="report")`, once per file. The engine reads printed word positions from it. If your retriever converts tables to Markdown, keep the file and page. |
+| Each retrieved passage | Your retriever | `Source(id="report", parent_id=0, document_id="report", passage=text, segments=[Segment(text=text, page=1)])`. Pages are one-based. Give each source its own `id` and `parent_id`. |
+| The answer | The model | The visible answer text, passed to `verify_answer`. |
+| One citation record per claim | The model | `answer`: the claim sentence exactly as it appears in the answer. `source_id`: one of your `Source` IDs. `quote`: the **whole printed row**, copied verbatim. `page`: the one-based page; it may be omitted only when the source covers a single page. |
+| The table claim | The model | `The <heading> for <row> is <value>.` or `For <row>, column <heading>, the table lists <value>.` |
+
+Add a table rule to the instructions you already give the model, for example:
+
+```python
+from evidence_citations import generation_instructions
+
+TABLE_RULE = ("When a number comes from a table, write that claim as "
+              "'The <column heading> for <row label> is <value>.' and quote the whole printed row.")
+system_prompt = generation_instructions() + "\n" + TABLE_RULE
+```
+
+### Example
+
+[`examples/rag_table.py`](https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post11/examples/rag_table.py) builds a one-page report whose North row prints 158 under both 2023 and 2024. It then verifies a saved answer with one claim in each form:
+
+```python
+records = parse_records(CITATIONS_JSON)
+with CitationEngine(mode="strict") as engine:
+    engine.register_pdf(path, document_id="report")
+    sources = [Source(id="report", parent_id=0, document_id="report", passage=passage,
+                      segments=[Segment(text=passage, page=1)])]
+    result = engine.verify_answer(ANSWER, sources=sources, citations=records, fallback=False)
+```
+
+```text
+supports     -                       cell 158 under 2024  The 2024 for North is 158.
+insufficient table_value_unverified  cell 133 under 2024  For South, column 2024, the table lists 120.
+```
+
+The engine selected the 158 printed under 2024, not the identical number under 2023. The second claim gives South's 2023 value as its 2024 value, so it is withheld. With `fallback=False`, only the records the model supplied are checked.
+
+### What comes back
+
+| Field | Contents |
+|---|---|
+| `result.claims` | One entry per claim: `verdict` (for example `supports` or `insufficient`), `reasons` and `supporting_records`. |
+| `result.citations` | Accepted citations only, with the boxes of the located quotation on the page. |
+| `result.audit` | Every record, accepted or not: `location_verified`, `support_verdict`, `reasons` and `accepted`. For a table claim, `support_details` gives the observed cell value and its regions on the page. |
+
+### When a record cannot be verified
+
+We tested each case below on the example report. The engine withholds the claim instead of guessing:
+
+| Problem in the record | Result |
+|---|---|
+| `source_id` is not one of your sources | `source_not_authorized` |
+| The quotation is not on the cited page, or the page is wrong | `quote_location_unresolved` |
+| Only part of the row is quoted, a multi-page source has no `page`, or the claim is free prose such as “North reported 158 in 2024.” | No table cell is selected, and the claim is not approved. |
+| The selected cell prints a different number | `table_value_unverified` |
+
+One case is not an error to the engine. If the model names another row or heading that also exists on the page, the engine checks that cell. It verifies the claim as written, not what the model meant.
+
+The blind panels supplied the claims from annotations. They measure cell attribution, not how reliably a model writes the claims.
+
 ## One citation, two decisions
 
 ![A claim asserting €500 is linked to a citation record whose quotation says €350. The quotation is located on page 1, but the claim receives insufficient support.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/62739bee9a266ea8af1f8a463c85b0cdad3ec19a/docs/figures/claim-link.png)
@@ -145,7 +221,7 @@ withheld  quote_not_in_parent            Revenue reached $10 million in 2024.
 
 The last line uses the same claim as the first, but the submitted quotation says *2025* and is absent from the source. In the other withheld cases, the quote is present: the amount changes, “did not increase” becomes “increased”, “may” becomes “will”, or the wording falls outside the supported rules.
 
-![RAG pipeline. Documents feed a retriever, and an LLM writes the answer with citation records. Evidence Citations checks each claim against the passages and PDF pages the retriever authorized, and returns claim verdicts, cited words and an audit.](https://raw.githubusercontent.com/kayaturkay1-ctrl/evidence-citations/86bc4286af613163418079c108d4ebc83facc773/docs/figures/rag-pipeline.png)
+The RAG flow is the one shown in [RAG answers that cite PDF tables](#rag-answers-that-cite-pdf-tables); a text source needs no PDF. The excerpt below checks a text source.
 
 In a RAG application, keep the retriever’s authorized passages separate from the model’s answer and citation records. The following excerpt uses the inputs defined in [`examples/rag_answer.py`](https://github.com/kayaturkay1-ctrl/evidence-citations/blob/v0.9.0.post9/examples/rag_answer.py). Add `generation_instructions()` to your model prompt; the example supplies a saved response so you can run it offline.
 
